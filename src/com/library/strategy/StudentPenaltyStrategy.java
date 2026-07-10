@@ -3,9 +3,9 @@ package com.library.strategy;
 public class StudentPenaltyStrategy implements PenaltyStrategy {
 
     @Override
-    public double calculatePenalty(long daysOverdue) {
+    public double calculatePenalty(long overdueDays) {
 
-        return daysOverdue * 5000;
+        return overdueDays * 5000;
 
     }
 

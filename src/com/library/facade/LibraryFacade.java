@@ -1,101 +1,81 @@
 package com.library.facade;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-
-import com.library.config.DatabaseContext;
-import com.library.model.Book;
-import com.library.model.BorrowOrder;
-import com.library.model.User;
 import com.library.service.LibraryService;
-import com.library.strategy.PenaltyStrategy;
-import com.library.strategy.PenaltyStrategyFactory;
 
 public class LibraryFacade {
 
-    private DatabaseContext db = DatabaseContext.getInstance();
-    private LibraryService libraryService = new LibraryService();
+    private LibraryService service = new LibraryService();
 
-    // Mượn sách
-    public boolean borrowBook(String userId, String bookId, int days) {
+    // =========================
+    // QUẢN LÝ SÁCH
+    // =========================
 
-        User user = db.users.get(userId);
-        Book book = db.books.get(bookId);
-
-        if (user == null || book == null) {
-
-            System.out.println("Thông tin người dùng hoặc sách không tồn tại.");
-            return false;
-
-        }
-
-        if (book.availableQuantity <= 0) {
-
-            System.out.println("Sách đã hết.");
-            return false;
-
-        }
-
-        libraryService.createOrder(userId, bookId, days);
-        libraryService.updateBookStock(bookId, -1);
-
-        System.out.println("----------------------------------");
-        System.out.println("Mượn sách thành công");
-        System.out.println("Người mượn : " + user.fullName);
-        System.out.println("Tên sách   : " + book.title);
-        System.out.println("Hạn trả    : " + LocalDate.now().plusDays(days));
-
-        return true;
+    public void showBooks() {
+        service.showBooks();
     }
 
-    // Trả sách
-    public void returnBook(String userId,
-                           String bookId,
-                           LocalDate actualReturnDate) {
+    public void addBook() {
+        service.addBook();
+    }
 
-        BorrowOrder order =
-                libraryService.findActiveOrder(userId, bookId);
+    public void updateBook() {
+        service.updateBook();
+    }
 
-        if (order == null) {
+    public void deleteBook() {
+        service.deleteBook();
+    }
 
-            System.out.println("Không tìm thấy phiếu mượn.");
-            return;
+    // =========================
+    // QUẢN LÝ ĐỘC GIẢ
+    // =========================
 
-        }
+    public void showUsers() {
+        service.showUsers();
+    }
 
-        order.returnDate = actualReturnDate;
-        order.isReturned = true;
+    public void addUser() {
+        service.addUser();
+    }
 
-        libraryService.updateBookStock(bookId, 1);
+    public void changeUserStatus() {
+        service.changeUserStatus();
+    }
 
-        System.out.println("----------------------------------");
-        System.out.println("Trả sách thành công");
+    // =========================
+    // NGHIỆP VỤ
+    // =========================
 
-        if (actualReturnDate.isAfter(order.dueDate)) {
+    public void borrowBook() {
+        service.borrowBook();
+    }
 
-            long overdue =
-                    ChronoUnit.DAYS.between(order.dueDate,
-                                            actualReturnDate);
+    public void returnBook() {
+        service.returnBook();
+    }
 
-            User user = db.users.get(userId);
+    public void searchBook() {
+        service.searchBook();
+    }
 
-            PenaltyStrategy strategy =
-                    PenaltyStrategyFactory.getStrategy(user.role);
+    public void showOrders() {
+        service.showOrders();
+    }
 
-            double fine =
-                    strategy.calculatePenalty(overdue);
+    public void showPenalties() {
+        service.showPenalties();
+    }
 
-            System.out.println("Quá hạn : " + overdue + " ngày");
-            System.out.println("Tiền phạt : "
-                    + String.format("%,.0f", fine)
-                    + " VNĐ");
+    // =========================
+    // THỐNG KÊ
+    // =========================
 
-        } else {
+    public void statistics() {
+        service.statistics();
+    }
 
-            System.out.println("Không bị phạt.");
-
-        }
-
+    public void report() {
+        service.report();
     }
 
 }
